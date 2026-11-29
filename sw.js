@@ -1,5 +1,6 @@
-const C = 'etymon-v5';
-const ASSETS = ['./', './index.html', './app.js', './data-morphs.js', './data-roots.js', './data-words.js', './manifest.json', './icon.svg'];
+const C = 'etymon-v7';
+const ASSETS = ['./', './index.html', './app.js', './data-morphs.js', './data-roots.js', './data-words.js',
+  './data-more.js', './data-more2.js', './data-more3.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

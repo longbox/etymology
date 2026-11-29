@@ -11,7 +11,7 @@
 
   /* ---------------- state ---------------- */
   function fresh() {
-    return { v: 2, items: {}, days: {}, settings: { newPerDay: 3, len: 24 }, session: null, total: 0 };
+    return { v: 3, items: {}, days: {}, settings: { newPerDay: 5, len: 24 }, session: null, total: 0 };
   }
   var S = load();
   function load() {
@@ -20,7 +20,8 @@
       var o = JSON.parse(raw); if (!o || typeof o !== 'object') return fresh();
       o.items = o.items || {}; o.days = o.days || {};
       var st = o.settings || {};
-      o.settings = { newPerDay: st.newPerDay || 3, len: st.len || 24 };
+      o.settings = { newPerDay: st.newPerDay || 5, len: st.len || 24 };
+      if (!o.v || o.v < 3) { o.v = 3; o.settings.newPerDay = Math.max(o.settings.newPerDay, 5); }
       return o;
     } catch (e) { return fresh(); }
   }
@@ -142,48 +143,47 @@
   // Hand-ordered head so the first two weeks build dense word clusters
   // (bio + -logy makes biology on day one). Everything else follows in bank order.
   var ORDER_HEAD = [
-    // week 1 — Greek pieces that combine with each other from the first day
-    'bio', 'logy', 'geo',
-    'tele', 'phon', 'photo',
-    'graph', 'micro', 'scop',
-    'ic', 'syn', 'thesis',
-    'hypo', 'hyper', 'therm',
-    'metr', 'dia', 'log',
-    'peri', 'auto', 'morph',
-    // week 2 — more Greek, still clustering
-    'demo', 'cracy', 'anti',
-    'onym', 'pseud', 'pan',
-    'path', 'pathy', 'a',
-    'anthrop', 'phil', 'miso',
-    'chron', 'dox', 'para',
-    'top', 'dys', 'eu',
-    'polis', 'ism', 'ist',
-    // week 3 — Latin compounds, introduced with their commonest prefixes
-    'ity', 'con', 'dict',
-    'contra', 'pre', 'spect',
-    'ex', 'tract', 'inter',
-    'port', 'trans', 'sub',
-    'ject', 're', 'rupt',
-    'pro', 'duct', 'dis',
-    'scrib', 'mit', 'fer',
-    'circum', 'vers', 'vid',
-    'voc', 'ten', 'pos',
-    'cap', 'cred', 'fac',
-    'fract', 'tang', 'viv',
-    'grad', 'sequ', 'reg',
-    'spir', 'loqu', 'man',
-    'bene', 'mal', 'vol',
-    'ver', 'fort', 'mort',
-    'ced', 'leg', 'aud',
-    'terr', 'grat', 'ab',
-    'ob', 'per', 'retro',
-    'semi', 'ultra', 'uni',
-    'bi', 'extra', 'intra',
-    'able', 'ance', 'ary',
-    'ate', 'ive', 'ment',
-    'ous', 'tion', 'tude',
-    'oid', 'cide', 'phobia',
-    'graphy', 'troph', 'naut'
+    'bio', 'logy', 'geo', 'tele', 'phon',
+    'photo', 'graph', 'micro', 'scop', 'cata',
+    'stroph', 'klysm', 'ton', 'kathar', 'stasis',
+    'ic', 'syn', 'thesis', 'hypo', 'hyper',
+    'therm', 'metr', 'dia', 'log', 'peri',
+    'auto', 'morph', 'demo', 'cracy', 'anti',
+    'onym', 'pseud', 'pan', 'path', 'pathy',
+    'a', 'anthrop', 'phil', 'miso', 'chron',
+    'dox', 'para', 'top', 'dys', 'eu',
+    'polis', 'ism', 'ist', 'ity', 'holo',
+    'mega', 'macro', 'neo', 'lith', 'necr',
+    'cosm', 'kin', 'hem', 'nom', 'astro',
+    'typ', 'naut', 'apo', 'homeo', 'the',
+    'biblio', 'cyclo', 'idio', 'iso', 'proto',
+    'paleo', 'psych', 'tom', 'bol', 'soph',
+    'itis', 'osis', 'ectomy', 'tomy', 'philia',
+    'escent', 'con', 'dict', 'contra', 'pre',
+    'spect', 'ex', 'tract', 'inter', 'port',
+    'trans', 'sub', 'ject', 're', 'rupt',
+    'pro', 'duct', 'dis', 'scrib', 'mit',
+    'fer', 'circum', 'vers', 'vid', 'voc',
+    'ten', 'pos', 'cap', 'cred', 'fac',
+    'fract', 'tang', 'viv', 'grad', 'sequ',
+    'reg', 'spir', 'loqu', 'man', 'bene',
+    'mal', 'vol', 'ver', 'fort', 'mort',
+    'ced', 'leg', 'aud', 'terr', 'grat',
+    'ab', 'ob', 'per', 'retro', 'semi',
+    'ultra', 'uni', 'bi', 'extra', 'intra',
+    'ag', 'ann', 'aqu', 'cad', 'cis',
+    'clam', 'clar', 'clud', 'corp', 'cresc',
+    'curr', 'dur', 'equ', 'fid', 'fin',
+    'flu', 'form', 'fund', 'gen', 'hab',
+    'junct', 'loc', 'luc', 'magn', 'mot',
+    'nat', 'nov', 'pend', 'plic', 'puls',
+    'punct', 'quir', 'sci', 'sect', 'sens',
+    'solv', 'son', 'struct', 'sum', 'tend',
+    'test', 'tort', 'urb', 'vac', 'val',
+    'verb', 'via', 'vict', 'volv', 'able',
+    'ance', 'ary', 'ate', 'ive', 'ment',
+    'ous', 'tion', 'tude', 'oid', 'cide',
+    'phobia', 'graphy'
   ];
   var ORDER = ORDER_HEAD.filter(function (id) { return BYID[id]; })
     .concat(MORPHS.filter(function (m) { return ORDER_HEAD.indexOf(m.id) < 0; }).map(function (m) { return m.id; }));
@@ -242,41 +242,43 @@
     });
     wc = shuffle(wc.slice(0, 24));
 
-    // slot pattern: word every third card, learn every sixth
+    // Slots: the whole study block first (one card per new piece), then testing.
+    // A word card only appears once at least five words are fully derivable.
     var n = cfg.len, slots = [], i;
-    for (i = 0; i < n; i++) slots.push({ type: i % 3 === 2 ? 'W' : 'D' });
-    var Lidx = [];
-    for (i = 0; i < n; i += 6) if (slots[i].type === 'D') Lidx.push(i);
-    newOnes = newOnes.slice(0, Lidx.length);
-    Lidx.forEach(function (idx, j) {
-      var m = newOnes[j]; if (!m) return;
-      slots[idx] = { type: 'L', m: m };
-      if (slots[idx + 1] && slots[idx + 1].type === 'D') slots[idx + 1] = { type: 'D', force: m };
+    var learnN = Math.min(newOnes.length, Math.floor(n * 0.4));
+    var readyWords = WORDS.filter(function (w) {
+      return w.seg.every(function (s) {
+        return !s[2] || !BYID[s[2]] || intr(s[2]) || newIds.indexOf(s[2]) >= 0;
+      });
     });
+    var allowW = readyWords.length >= 5;
+    for (i = 0; i < n; i++) {
+      slots.push({ type: (allowW && i >= learnN && (i - learnN) % 3 === 2) ? 'W' : 'D' });
+    }
+    for (i = 0; i < learnN; i++) slots[i] = { type: 'L', m: newOnes[i], ln: i + 1, lt: learnN };
 
     var cards = [], taught = {}, ci = 0;
     for (i = 0; i < slots.length; i++) {
       var s = slots[i], card = null;
 
       if (s.type === 'L' && s.m) {
-        card = { k: 'learn', id: s.m.id };
+        card = { k: 'learn', id: s.m.id, ln: s.ln, lt: s.lt };
         appear[s.m.id] = Math.max(appear[s.m.id] || 0, 1);
         taught[s.m.id] = 1;
       } else if (s.type === 'W') {
         for (var k = 0; k < wc.length; k++) {
           var wcand = wc[k];
-          var ready = wcand.seg.every(function (sg) {
+          var isReady = wcand.seg.every(function (sg) {
             if (!sg[2] || !BYID[sg[2]]) return true;
             return intr(sg[2]) || taught[sg[2]];
           });
-          if (ready) { card = wcard(wc.splice(k, 1)[0]); break; }
+          if (isReady) { card = wcard(wc.splice(k, 1)[0]); break; }
         }
       }
 
       if (!card) {
         var cand = null;
-        if (s.force && (appear[s.force.id] || 0) < cap(s.force.id)) cand = s.force;
-        if (!cand) {
+        {
           var guard = 0;
           while (guard++ < cyc.length * 2) {
             var c2 = cyc[ci % cyc.length]; ci++;
@@ -427,7 +429,9 @@
     if (!s) { closeQuiz(); return; }
     var c = cur();
     if (!c) { return finish(); }
-    el('qcount').textContent = (s.i + 1) + '/' + s.cards.length;
+    el('qcount').textContent = (c.k === 'learn' && c.lt > 1)
+      ? 'study ' + c.ln + '/' + c.lt
+      : (s.i + 1) + '/' + s.cards.length;
     el('qprog').style.width = Math.round((s.i / s.cards.length) * 100) + '%';
 
     if (c.k === 'learn') { var x = it(c.id); if (!x.intro) { x.intro = 1; x.due = Date.now(); save(); } }
@@ -442,7 +446,9 @@
         btns[i].addEventListener('click', onPick);
       }
       if (c.k === 'learn') {
-        el('qfoot').innerHTML = '<button class="btn" id="got">Got it — show me the card</button>';
+        var last = !c.lt || c.ln >= c.lt;
+        el('qfoot').innerHTML = '<button class="btn" id="got">' +
+          (last ? 'Got it — start the quiz' : 'Got it — next piece') + '</button>';
         el('got').addEventListener('click', function () { next(); });
       }
     } else {
@@ -673,7 +679,7 @@
       '<div class="sect"><h2>Settings</h2></div>' +
       '<div class="card">' +
       '<div class="tiny muted" style="margin-bottom:7px">New pieces per day</div>' +
-      '<div class="seg" id="segN">' + [2, 3, 4, 5].map(function (v) {
+      '<div class="seg" id="segN">' + [3, 4, 5, 6].map(function (v) {
         return '<button data-v="' + v + '" class="' + (S.settings.newPerDay === v ? 'on' : '') + '">' + v + '</button>';
       }).join('') + '</div>' +
       '<div class="tiny muted" style="margin:14px 0 7px">Cards per session</div>' +
