@@ -509,6 +509,8 @@
 
   /* ---------------- today view ---------------- */
   function estimateCards() {
+    var s = S.session;
+    if (s && !s.done && s.i < s.cards.length) return s.cards.length;
     var bak = S.session, n = 0;
     try { n = buildSession().cards.length; } catch (e) { n = 0; }
     S.session = bak; save();
@@ -542,7 +544,8 @@
         '<div class="tiny muted" style="margin-bottom:14px">about ' + est + ' cards · ' +
         Math.max(2, Math.round(est * 0.18)) + ' minutes' +
         (unseen ? '' : ' · review only, the whole bank is in play') + '</div>' +
-        '<button class="btn" id="go">Start session</button></div>';
+        '<button class="btn" id="go">' +
+        (s && !s.done && s.i < s.cards.length ? 'Continue' : 'Start session') + '</button></div>';
     }
 
     var weak = MORPHS.concat(WORDS.map(function (w) { return { id: 'w:' + w.w, f: w.w, g: w.g, t: 'word', w: w }; }))
