@@ -1,4 +1,4 @@
-const C = 'etymon-v3';
+const C = 'etymon-v4';
 const ASSETS = ['./', './index.html', './app.js', './data-morphs.js', './data-roots.js', './data-words.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
@@ -26,20 +26,15 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
-  // assets: cache first, refresh in background
+  // assets: network first too, cache fallback. A redeploy must never leave a stale app
+  // on a home-screen icon; with no signal the fetch rejects and the cached copy serves.
   e.respondWith(
-    caches.match(req).then(hit => {
-      if (hit) {
-        fetch(req).then(r => { if (r && r.ok) caches.open(C).then(c => c.put(req, r)); }).catch(() => {});
-        return hit;
+    fetch(req).then(r => {
+      if (r && r.ok && new URL(req.url).origin === location.origin) {
+        const copy = r.clone();
+        caches.open(C).then(c => c.put(req, copy));
       }
-      return fetch(req).then(r => {
-        if (r && r.ok && new URL(req.url).origin === location.origin) {
-          const copy = r.clone();
-          caches.open(C).then(c => c.put(req, copy));
-        }
-        return r;
-      }).catch(() => caches.match('./index.html'));
-    })
+      return r;
+    }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
   );
 });
