@@ -1,0 +1,19 @@
+{
+  "name": "Etymon — daily etymology",
+  "short_name": "Etymon",
+  "description": "Greek and Latin roots, prefixes and suffixes, drilled daily with spaced repetition.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0e11",
+  "theme_color": "#0c0e11",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
