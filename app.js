@@ -612,10 +612,12 @@
         var x = S.items[m.id];
         var lvl = !x || !x.intro ? 0 : (x.st >= 4 ? 3 : x.st >= 2 ? 2 : 1);
         var cls = lvl === 3 ? '' : lvl === 2 ? 'mid' : 'low';
-        var w = lvl === 0 ? 0 : lvl === 1 ? 34 : lvl === 2 ? 67 : 100;
+        var w = lvl === 1 ? 34 : lvl === 2 ? 67 : 100;
+        var mark = lvl === 0
+          ? '<span class="tiny muted" style="flex:0 0 auto;letter-spacing:.06em">new</span>'
+          : '<span class="meter ' + cls + '"><i style="width:' + w + '%"></i></span>';
         return '<button class="mrow" data-open="' + esc(m.id) + '"><span class="f">' + esc(m.f) +
-          '<i>' + esc(m.g) + ' · ' + esc(m.l) + '</i></span>' +
-          '<span class="meter ' + cls + '"><i style="width:' + w + '%"></i></span></button>';
+          '<i>' + esc(m.g) + ' · ' + esc(m.l) + '</i></span>' + mark + '</button>';
       }).join('') : '<div class="empty">Nothing here yet.</div>') +
       '</div>';
 

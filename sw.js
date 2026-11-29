@@ -1,4 +1,4 @@
-const C = 'etymon-v4';
+const C = 'etymon-v5';
 const ASSETS = ['./', './index.html', './app.js', './data-morphs.js', './data-roots.js', './data-words.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
